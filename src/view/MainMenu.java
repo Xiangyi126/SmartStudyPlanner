@@ -51,8 +51,13 @@ public class MainMenu extends JFrame {
             new SubjectView().setVisible(true);
             dispose();
         });
-        btnStudySchedule.addActionListener(e -> comingSoon("Study Schedule"));
-        btnAssignments.addActionListener(e -> comingSoon("Assignments"));
+        btnStudySchedule.addActionListener(e -> {
+            new StudyScheduleView().setVisible(true);
+        });
+
+        btnAssignments.addActionListener(e -> {
+            new AssignmentView().setVisible(true);
+        });
         btnBurnout.addActionListener(e -> comingSoon("Burnout Dashboard"));
         btnProductivity.addActionListener(e -> comingSoon("Productivity History"));
 
