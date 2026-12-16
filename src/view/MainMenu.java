@@ -47,7 +47,10 @@ public class MainMenu extends JFrame {
 
         // Each member replaces their own "coming soon" line with their view,
         // for example: new SubjectView().setVisible(true);
-        btnSubjects.addActionListener(e -> comingSoon("Subjects"));
+        btnSubjects.addActionListener(e -> {
+            new SubjectView().setVisible(true);
+            dispose();
+        });
         btnStudySchedule.addActionListener(e -> comingSoon("Study Schedule"));
         btnAssignments.addActionListener(e -> comingSoon("Assignments"));
         btnBurnout.addActionListener(e -> comingSoon("Burnout Dashboard"));
