@@ -121,7 +121,8 @@ public class LoginView extends JFrame {
                     "Login successful!"
             );
 
-            // MainMenu will be opened here later.
+            new MainMenu().setVisible(true);
+            dispose();
 
         } else {
 
