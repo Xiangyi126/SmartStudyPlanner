@@ -19,7 +19,22 @@ public class UserCtrl {
             return false;
         }
 
-        if (user.getWeeklyAvailableHours() <= 0) {
+        // Validate user information
+        if (user.getFullName() == null || user.getFullName().isBlank()
+                || user.getEmail() == null || user.getEmail().isBlank()
+                || user.getUsername() == null || user.getUsername().isBlank()) {
+            return false;
+        }
+
+        // Validate password length
+        if (password.length() < 6) {
+            return false;
+        }
+
+        // Validate weekly available hours
+        double hours = user.getWeeklyAvailableHours();
+
+        if (!Double.isFinite(hours) || hours <= 0 || hours > 168) {
             return false;
         }
 
@@ -33,11 +48,11 @@ public class UserCtrl {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, user.getFullName());
-            ps.setString(2, user.getEmail());
-            ps.setString(3, user.getUsername());
+            ps.setString(1, user.getFullName().trim());
+            ps.setString(2, user.getEmail().trim());
+            ps.setString(3, user.getUsername().trim());
             ps.setString(4, hashedPassword);
-            ps.setDouble(5, user.getWeeklyAvailableHours());
+            ps.setDouble(5, hours);
 
             int rowsInserted = ps.executeUpdate();
 
@@ -53,6 +68,9 @@ public class UserCtrl {
     // Login an existing user
     public boolean loginUser(String username, String password) {
 
+        // Clear previous login session
+        CurrentUser.clear();
+
         if (username == null || username.isBlank()
                 || password == null || password.isEmpty()) {
             return false;
@@ -64,7 +82,7 @@ public class UserCtrl {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, username);
+            ps.setString(1, username.trim());
 
             try (ResultSet rs = ps.executeQuery()) {
 
@@ -89,5 +107,4 @@ public class UserCtrl {
 
         return false;
     }
-
 }

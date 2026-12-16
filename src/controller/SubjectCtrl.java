@@ -116,16 +116,39 @@ public class SubjectCtrl {
     // Update an existing subject
     public boolean updateSubject(Subject subject) {
 
-        if (subject == null || CurrentUser.getUserId() <= 0) {
-            return false;
+    if (subject == null || CurrentUser.getUserId() <= 0) {
+        return false;
+    }
+
+    // Check whether the subject code is already used
+    // by another active subject of the same user.
+    String checkSql = "SELECT subject_id FROM subjects "
+            + "WHERE user_id = ? AND subject_code = ? "
+            + "AND is_deleted = 0 AND subject_id != ?";
+
+    String updateSql = "UPDATE subjects SET subject_code = ?, "
+            + "subject_name = ?, credit_hour = ? "
+            + "WHERE subject_id = ? AND user_id = ? AND is_deleted = 0";
+
+    try (Connection conn = DBConnection.getConnection()) {
+
+        // Check duplicate subject code
+        try (PreparedStatement check = conn.prepareStatement(checkSql)) {
+
+            check.setInt(1, CurrentUser.getUserId());
+            check.setString(2, subject.getSubjectCode());
+            check.setInt(3, subject.getSubjectId());
+
+            try (ResultSet rs = check.executeQuery()) {
+
+                if (rs.next()) {
+                    return false;
+                }
+            }
         }
 
-        String sql = "UPDATE subjects SET subject_code = ?, "
-                + "subject_name = ?, credit_hour = ? "
-                + "WHERE subject_id = ? AND user_id = ? AND is_deleted = 0";
-
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        // Update subject
+        try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
 
             ps.setString(1, subject.getSubjectCode());
             ps.setString(2, subject.getSubjectName());
@@ -134,12 +157,14 @@ public class SubjectCtrl {
             ps.setInt(5, CurrentUser.getUserId());
 
             return ps.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+        }
+        
+    } catch (SQLException e) {
+        e.printStackTrace();
+        return false;
         }
     }
+
 
     // Soft delete a subject
     public boolean softDeleteSubject(int subjectId) {

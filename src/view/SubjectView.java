@@ -33,7 +33,7 @@ public class SubjectView extends JFrame {
         setTitle("Smart Study Planner - Subject Management");
         setSize(750, 550);
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
         mainPanel.setBorder(
@@ -192,7 +192,7 @@ public class SubjectView extends JFrame {
         } else {
             JOptionPane.showMessageDialog(
                     this, "Unable to add subject. "
-                    + "Subject code may already exist.");
+                    + "Please check the input or database connection.");
         }
     }
 
@@ -287,48 +287,73 @@ public class SubjectView extends JFrame {
     // Display subjects in table
     private void displaySubjects(List<Subject> subjects) {
 
-        tableModel.setRowCount(0);
+    // Clear previous selection and input fields
+    selectedSubjectId = -1;
+    table.clearSelection();
 
-        for (Subject subject : subjects) {
+    txtCode.setText("");
+    txtName.setText("");
+    txtCredit.setText("");
 
-            tableModel.addRow(new Object[]{
-                    subject.getSubjectId(),
-                    subject.getSubjectCode(),
-                    subject.getSubjectName(),
-                    subject.getCreditHour()
-            });
-        }
+    // Clear existing table data
+    tableModel.setRowCount(0);
+
+    // Display search results
+    for (Subject subject : subjects) {
+        tableModel.addRow(new Object[]{
+                subject.getSubjectId(),
+                subject.getSubjectCode(),
+                subject.getSubjectName(),
+                subject.getCreditHour()
+        });
     }
+}
 
     // Validate input
     private boolean validateInput() {
 
-        String code = txtCode.getText().trim();
-        String name = txtName.getText().trim();
-        String credit = txtCredit.getText().trim();
+    String code = txtCode.getText().trim();
+    String name = txtName.getText().trim();
+    String credit = txtCredit.getText().trim();
 
-        if (code.isEmpty() || name.isEmpty() || credit.isEmpty()) {
+    // Check empty fields
+    if (code.isEmpty() || name.isEmpty() || credit.isEmpty()) {
+        JOptionPane.showMessageDialog(
+                this, "Please fill in all fields.");
+        return false;
+    }
+
+    // Check Subject Code length
+    if (code.length() > 20) {
+        JOptionPane.showMessageDialog(
+                this, "Subject Code cannot exceed 20 characters.");
+        return false;
+    }
+
+    // Check Subject Name length
+    if (name.length() > 100) {
+        JOptionPane.showMessageDialog(
+                this, "Subject Name cannot exceed 100 characters.");
+        return false;
+    }
+
+    // Check Credit Hour
+    try {
+        int creditHour = Integer.parseInt(credit);
+
+        if (creditHour <= 0) {
             JOptionPane.showMessageDialog(
-                    this, "Please fill in all fields.");
+                    this, "Credit hour must be greater than 0.");
             return false;
         }
 
-        try {
-            int creditHour = Integer.parseInt(credit);
+    } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(
+                this, "Credit hour must be a valid number.");
+        return false;
+    }
 
-            if (creditHour <= 0) {
-                JOptionPane.showMessageDialog(
-                        this, "Credit hour must be greater than 0.");
-                return false;
-            }
-
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(
-                    this, "Credit hour must be a valid number.");
-            return false;
-        }
-
-        return true;
+    return true;
     }
 
     // Clear fields
