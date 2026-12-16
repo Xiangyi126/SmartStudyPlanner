@@ -139,12 +139,8 @@ public class LoginView extends JFrame {
     // Handle Register
     private void handleRegister() {
 
-        // RegisterView will be opened here later.
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Register page coming soon."
-        );
+        new RegisterView().setVisible(true);
+        dispose();
     }
 
 }
